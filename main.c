@@ -29,7 +29,6 @@ float mean(float* nums, int num_elements) {
 	}
 	return sum;
 }
-//diff_squared is needed for further calculation of stddev. we should not compute stddev on each processor before adding diff_square 
 float diff_squared(float* nums, float mean, int num_elements) {
 	float diff_sqr = 0.f;
 	for (int i = 0; i < num_elements; i++) {
