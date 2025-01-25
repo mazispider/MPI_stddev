@@ -17,12 +17,15 @@ float* init_rand(int num_elements) {
 
 	return rand_nums;
 }
-//it changes nums values in the past mean implementation
-//for further dev: change mean algo to MPI_redcue repository
+//use Kahan summation algorith
 float mean(float* nums, int num_elements) {
 	float sum = 0.f;
-	for (int i = 0; i < num_elements; i++) {
-		sum += nums[i];
+	float c = 0.f, y, t;
+	for(int i = 0; i < num_elements; i++){
+		y = nums[i] - c;
+		t = sum + y; 
+		c = (t - sum) - y;
+		sum = t;
 	}
 	return sum;
 }
@@ -35,7 +38,7 @@ float diff_squared(float* nums, float mean, int num_elements) {
 	return diff_sqr;
 }
 
-int main(int argc, int** argv) {
+int main(int argc, char** argv) {
 	if (argc != 2) {
 		fprintf(stderr, "Usage: nums_per_proc\n");
 		exit(EXIT_FAILURE);
@@ -43,7 +46,7 @@ int main(int argc, int** argv) {
 
 	MPI_Init(NULL, NULL);
 	
-	int root = 0;
+	const int root = 0;
 	int world_size;
 	MPI_Comm_size(MPI_COMM_WORLD, &world_size);
 
@@ -62,7 +65,7 @@ int main(int argc, int** argv) {
 	float global_diff_sqr;
 	MPI_Reduce(&local_diff_sqr, &global_diff_sqr, 1, MPI_FLOAT, MPI_SUM, root, MPI_COMM_WORLD);
 
-	if (rank == root) {
+	if (root == rank) {
 		float stddev;
 		stddev = sqrtf(global_diff_sqr / (float)(world_size * nums_per_proc));
 		printf("mean = %.12f, stddev = %.12f\n", global_mean, stddev);
