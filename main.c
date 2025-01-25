@@ -17,7 +17,7 @@ float* init_rand(int num_elements) {
 
 	return rand_nums;
 }
-//use Kahan summation algorith
+//use Kahan summation algorithm
 float mean(float* nums, int num_elements) {
 	float sum = 0.f;
 	float c = 0.f, y, t;
