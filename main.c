@@ -18,7 +18,7 @@ float* init_rand(int num_elements) {
     return rand_nums;
 }
 //use Kahan summation algorithm
-float mean(float* nums, int num_elements) {
+float sum(float* nums, int num_elements) {
     float sum = 0.f;
     float c = 0.f, y, t;
     for(int i = 0; i < num_elements; i++){
@@ -64,9 +64,9 @@ int main(int argc, char** argv) {
     }
     float* rand_nums = init_rand(nums_per_proc);
 
-    float local_mean = mean(rand_nums, nums_per_proc);
+    float local_sum = sum(rand_nums, nums_per_proc);
     float global_mean;
-    MPI_Allreduce(&local_mean, &global_mean, 1, MPI_FLOAT, MPI_SUM, MPI_COMM_WORLD);
+    MPI_Allreduce(&local_sum, &global_mean, 1, MPI_FLOAT, MPI_SUM, MPI_COMM_WORLD);
     global_mean /= (float)(world_size*nums_per_proc);
 
     float local_diff_sqr = diff_squared(rand_nums, global_mean, nums_per_proc);
